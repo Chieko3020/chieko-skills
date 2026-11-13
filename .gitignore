@@ -1,0 +1,10 @@
+# 个人工作区产物（按 README 的约定，真实数据只留在本地）
+research/
+resume/
+interview/
+projects/
+
+# 编辑器与系统
+.DS_Store
+*.log
+node_modules/

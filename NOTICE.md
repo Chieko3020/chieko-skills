@@ -22,6 +22,27 @@
 - 上游：https://github.com/Hyacehila/humanizer-zh-next
 - 许可：MIT（见该目录 `LICENSE`）；其自身还基于 `op7418/humanizer-zh` 与 `blader/humanizer`，见该目录 `THIRD_PARTY_NOTICES.md`
 
+## pstack
+
+- 路径：`third_party/pstack/`（10 个技能：`how`、`why`、`unslop`、`poteto-teach`、`blast-radius`、`arena`、`benchmark-checklist`、`bro`、`in-your-own-words`、`typescript-best-practices`）
+- 上游：https://github.com/cursor/plugins（`pstack` 插件，0.15.51，commit `6e5454d`）
+- 许可：MIT（见该目录 `LICENSE`）
+- 说明：基于 2026-12-21 快照的最小适配版。部分技能把 Cursor 专用工具/路径改写为宿主无关能力，并在 `references/principles.md` 内嵌被引用的 pstack 原则；按触发策略附带 `agents/openai.yaml`；pstack 的 `teach` 改名为 `poteto-teach` 以避开已有同名技能。
+
+## demolab
+
+- 路径：`third_party/demolab/`（`gemini-frontend-design`）
+- 上游：https://github.com/google-gemini/demolab（commit `482f4ef`）
+- 许可：Apache-2.0（见该目录 `LICENSE`）
+- 说明：技能正文未修改。
+
+## modern-web-guidance
+
+- 路径：`third_party/modern-web-guidance/`（`modern-web-guidance` 技能及 `guides/` 语料）
+- 上游：https://github.com/GoogleChrome/modern-web-guidance（commit `f86bda7`）
+- 许可：Apache-2.0（见该目录 `LICENSE`）
+- 说明：在 `SKILL.md` 增加本地 `guides/` 的离线 fallback 说明，其余内容未修改。
+
 ## 方法论参考（未再分发其内容）
 
 求职链路重构时参考过以下项目的方法论，相关结构已按中立写法重写，**仓库不包含其原文**：

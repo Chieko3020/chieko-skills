@@ -3,7 +3,7 @@
 #   ./install.sh                     全部装到 ~/.agents/skills
 #   ./install.sh /path/to/skills     指定目标目录
 #   ./install.sh --dry-run           只打印将执行的操作，不写入
-#   ./install.sh --only job,dw       只装部分包（可选：job dw writing handoff matt humanizer third_party）
+#   ./install.sh --only job,dw       只装部分包（可选：job dw writing handoff matt humanizer pstack demolab modern-web third_party）
 set -euo pipefail
 
 TARGET="$HOME/.agents/skills"
@@ -67,6 +67,35 @@ if want third_party || want humanizer; then
     sync "$s" "$TARGET/$name"
     echo "  ✓ $name (humanizer)"
   done
+fi
+
+# third_party：pstack（扁平展开）
+if want third_party || want pstack; then
+  for s in "$REPO"/third_party/pstack/*/; do
+    [ -f "$s/SKILL.md" ] || continue
+    name="$(basename "$s")"
+    sync "$s" "$TARGET/$name"
+    echo "  ✓ $name (pstack)"
+  done
+fi
+
+# third_party：demolab（扁平展开）
+if want third_party || want demolab; then
+  for s in "$REPO"/third_party/demolab/*/; do
+    [ -f "$s/SKILL.md" ] || continue
+    name="$(basename "$s")"
+    sync "$s" "$TARGET/$name"
+    echo "  ✓ $name (demolab)"
+  done
+fi
+
+# third_party：modern-web-guidance（单技能目录）
+if want third_party || want modern-web || want modern-web-guidance; then
+  s="$REPO/third_party/modern-web-guidance"
+  if [ -f "$s/SKILL.md" ]; then
+    sync "$s" "$TARGET/modern-web-guidance"
+    echo "  ✓ modern-web-guidance"
+  fi
 fi
 
 echo "完成。重启或刷新 agent 会话后技能生效。"

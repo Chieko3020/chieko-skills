@@ -5,6 +5,7 @@
 - **求职工坊**：从个人档案、项目调研、简历定制到模拟面试的完整链路，产物落盘可追溯。
 - **DW 流水线**：`dw-plan` 冻结 SPEC → `dw-execute` 隔离子会话实现 → `dw-review` 双轴审查。
 - **写作与交接**：中文博客风格约束、去 AI 腔、跨 agent 会话交接。
+- **通用工具**：代码解释（`how` / `why`）、并行候选与影响面验证（`arena` / `blast-radius`）、性能验收（`benchmark-checklist`）、TypeScript 规范、前端设计与现代 Web 指南。
 - **零外部求职引擎**：求职链路的提炼、调研、讲稿、面试协议全部内置，只依赖 9 个上游技能里的写作与规划类工具。
 
 ## 安装
@@ -87,10 +88,15 @@ cd chieko-skills
 | `matt-skills-with-to-goal/` | `grill-me`、`grilling`、`grill-with-docs`、`domain-modeling`、`to-spec`、`to-tickets`、`spec-executor`、`code-review`、`tdd`、`codebase-design`、`roundtable` | [tt-a1i/matt-skills-with-to-goal](https://github.com/tt-a1i/matt-skills-with-to-goal)（MIT，fork 自 [mattpocock/skills](https://github.com/mattpocock/skills)） |
 | `humanizer-zh/` | `humanizer-zh` | [op7418/humanizer-zh](https://github.com/op7418/humanizer-zh)（MIT） |
 | `humanizer-zh-next/` | `humanizer-zh-next` | [Hyacehila/humanizer-zh-next](https://github.com/Hyacehila/humanizer-zh-next)（MIT） |
+| `pstack/` | `how`、`why`、`unslop`、`poteto-teach`、`blast-radius`、`arena`、`benchmark-checklist`、`bro`、`in-your-own-words`、`typescript-best-practices` | [cursor/plugins](https://github.com/cursor/plugins) 的 pstack（MIT） |
+| `demolab/` | `gemini-frontend-design` | [google-gemini/demolab](https://github.com/google-gemini/demolab)（Apache-2.0） |
+| `modern-web-guidance/` | `modern-web-guidance`（含本地 `guides/` 离线语料） | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)（Apache-2.0） |
 
 ### 依赖关系
 
 `dw-plan` 依赖 `grill-me` / `grill-with-docs` / `to-spec` / `to-tickets`；`dw-execute` 依赖 `spec-executor` / `to-tickets`；`dw-review` 依赖 `code-review`；`chieko-handoff` 与 `job-resume` 依赖 `grill-me`。这些都在 `third_party/` 里，装完即满足。
+
+新增的 pstack 技能中，`poteto-teach` 依赖 `how` / `why` / `unslop`，`blast-radius` 依赖 `how` / `why` / `arena` / `unslop`。pstack 技能保留上游的显式调用/模型可调用分类与 `agents/openai.yaml`。
 
 求职链路的提炼与讲稿已内联各阶段技能（`job-intern/references/refine.md`、`job-resume/references/pitch-script.md`），不再依赖外部引擎。
 

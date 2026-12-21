@@ -43,6 +43,13 @@
 - 许可：Apache-2.0（见该目录 `LICENSE`）
 - 说明：在 `SKILL.md` 增加本地 `guides/` 的离线 fallback 说明，其余内容未修改。
 
+## wangchu-reporting
+
+- 路径：`third_party/wangchu-reporting/`（技能本体在 `skill/SKILL.md`）
+- 上游：https://github.com/Terencesun/wangchu-reporting（commit `5d27416`）
+- 许可：MIT（见该目录 `LICENSE`，© 2026 TerenceSun）
+- 说明：保留上游目录结构（`skill/`、`assets/`、`evals/`、`scripts/`），未修改内容。
+
 ## 方法论参考（未再分发其内容）
 
 求职链路重构时参考过以下项目的方法论，相关结构已按中立写法重写，**仓库不包含其原文**：

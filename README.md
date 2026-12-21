@@ -5,7 +5,7 @@
 - **求职工坊**：从个人档案、项目调研、简历定制到模拟面试的完整链路，产物落盘可追溯。
 - **DW 流水线**：`dw-plan` 冻结 SPEC → `dw-execute` 隔离子会话实现 → `dw-review` 双轴审查。
 - **写作与交接**：中文博客风格约束、去 AI 腔、跨 agent 会话交接。
-- **通用工具**：代码解释（`how` / `why`）、并行候选与影响面验证（`arena` / `blast-radius`）、性能验收（`benchmark-checklist`）、TypeScript 规范、前端设计与现代 Web 指南。
+- **通用工具**：代码解释（`how` / `why`）、并行候选与影响面验证（`arena` / `blast-radius`）、性能验收（`benchmark-checklist`）、TypeScript 规范、前端设计与现代 Web 指南、向上汇报（`wangchu-reporting`）。
 - **零外部求职引擎**：求职链路的提炼、调研、讲稿、面试协议全部内置，只依赖 9 个上游技能里的写作与规划类工具。
 
 ## 安装
@@ -91,6 +91,7 @@ cd chieko-skills
 | `pstack/` | `how`、`why`、`unslop`、`poteto-teach`、`blast-radius`、`arena`、`benchmark-checklist`、`bro`、`in-your-own-words`、`typescript-best-practices` | [cursor/plugins](https://github.com/cursor/plugins) 的 pstack（MIT） |
 | `demolab/` | `gemini-frontend-design` | [google-gemini/demolab](https://github.com/google-gemini/demolab)（Apache-2.0） |
 | `modern-web-guidance/` | `modern-web-guidance`（含本地 `guides/` 离线语料） | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)（Apache-2.0） |
+| `wangchu-reporting/` | `wangchu-reporting`（技能本体在 `skill/`） | [Terencesun/wangchu-reporting](https://github.com/Terencesun/wangchu-reporting)（MIT） |
 
 ### 依赖关系
 

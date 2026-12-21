@@ -3,7 +3,7 @@
 #   ./install.sh                     全部装到 ~/.agents/skills
 #   ./install.sh /path/to/skills     指定目标目录
 #   ./install.sh --dry-run           只打印将执行的操作，不写入
-#   ./install.sh --only job,dw       只装部分包（可选：job dw writing handoff matt humanizer pstack demolab modern-web third_party）
+#   ./install.sh --only job,dw       只装部分包（可选：job dw writing handoff matt humanizer pstack demolab modern-web wangchu third_party）
 set -euo pipefail
 
 TARGET="$HOME/.agents/skills"
@@ -87,6 +87,15 @@ if want third_party || want demolab; then
     sync "$s" "$TARGET/$name"
     echo "  ✓ $name (demolab)"
   done
+fi
+
+# third_party：wangchu-reporting（技能本体在 skill/）
+if want third_party || want wangchu; then
+  s="$REPO/third_party/wangchu-reporting/skill"
+  if [ -f "$s/SKILL.md" ]; then
+    sync "$s" "$TARGET/wangchu-reporting"
+    echo "  ✓ wangchu-reporting"
+  fi
 fi
 
 # third_party：modern-web-guidance（单技能目录）

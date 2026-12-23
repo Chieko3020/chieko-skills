@@ -3,7 +3,7 @@
 一组按工作流组织的 Agent Skills：求职全流程、规划-实现-审查流水线、中文写作风格、会话交接。按包名分目录，安装到任意支持 Agent Skills 的工具（DSH、Claude Code、Codex、Hermes 等）。
 
 - **求职工坊**：从个人档案、项目调研、简历定制到模拟面试的完整链路，产物落盘可追溯。
-- **DW 流水线**：`dw-plan` 冻结 SPEC → `dw-execute` 隔离子会话实现 → `dw-review` 双轴审查。
+- **DW 流水线**：`dw-plan` 冻结 SPEC → `dw-execute` 隔离子会话实现 → `dw-review` 独立审查 → `dw-ship` 交付与收尾。
 - **写作与交接**：中文博客风格约束、去 AI 腔、跨 agent 会话交接。
 - **通用工具**：代码解释（`how` / `why`）、并行候选与影响面验证（`arena` / `blast-radius`）、性能验收（`benchmark-checklist`）、TypeScript 规范、前端设计与现代 Web 指南、向上汇报（`wangchu-reporting`）。
 - **零外部求职引擎**：求职链路的提炼、调研、讲稿、面试协议全部内置，只依赖 9 个上游技能里的写作与规划类工具。
@@ -57,7 +57,7 @@ cd chieko-skills
 | `job-resume` | `/job-resume` | 阶段四：按 JD 生成定制简历 + 项目讲稿 |
 | `job-interview` | `/job-interview` | 阶段五：模拟面试，记录薄弱点 |
 
-### chieko-workflow-skill（3）
+### chieko-workflow-skill（4）
 
 规划、实现、审查三段式。参考 [matt-skills-with-to-goal](https://github.com/tt-a1i/matt-skills-with-to-goal) 的合同模型，把「讨论」和「实现」放进不同会话。
 
@@ -66,6 +66,9 @@ cd chieko-skills
 | `dw-plan` | 质询需求 → 冻结 `SPEC.md`（内含 `SPEC READY` 块） |
 | `dw-execute` | 按 SPEC 开子会话执行，产出 EXECUTION RECEIPT |
 | `dw-review` | 对变更做 Standards / Spec 双轴并行审查 |
+| `dw-ship` | 交付阶段：按授权 push / 开 PR / 等检查与批准 / 合并 / 合并后验证与收尾 |
+
+四个阶段的默认产物布局见 `chieko-workflow-skill/DEFAULT-LAYOUT.md`；项目已有文档约定时优先遵循。
 
 ### chieko-writing-skill（1）
 
@@ -112,7 +115,7 @@ chieko-skills/
 │   ├── job-interview/references/           # 面试协议、记录纪律、AI 准备
 │   ├── job-project/references/             # 调研模板与分析模式
 │   └── job-resume/references/              # 写作规范、讲稿、示例
-├── chieko-workflow-skill/      # dw-plan / dw-execute / dw-review
+├── chieko-workflow-skill/      # dw-plan / dw-execute / dw-review / dw-ship + DEFAULT-LAYOUT.md
 ├── chieko-writing-skill/       # blog-writing-style-chieko
 ├── chieko-handoff-skill/       # chieko-handoff
 ├── third_party/                # 上游技能与各自 LICENSE

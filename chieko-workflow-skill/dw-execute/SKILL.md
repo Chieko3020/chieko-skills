@@ -1,90 +1,62 @@
 ---
 name: dw-execute
-description: "执行阶段：读取 SPEC READY，用 subagent_fork 创建隔离子会话执行实现，回传 EXECUTION RECEIPT。子会话可使用全部工具并可提问。"
+description: "执行阶段（DW）：校验有效 SPEC READY，从干净基线开独立 worktree 与 fork，按 spec-executor 实现，只用授权动作并回传证据充足的 RECEIPT。"
 disable-model-invocation: true
 ---
 
 # dw-execute — 执行阶段
 
-读取冻结的 `SPEC.md`，用 `subagent_fork` 创建隔离的执行子会话，子会话实现完成后回传 `EXECUTION RECEIPT`。
+读取冻结的 `SPEC.md`，在独立上下文和独立 worktree 中实现一个已确认的工单，回传 `EXECUTION RECEIPT`。本阶段可以改代码、运行验证、按授权提交；**不自行 push、开 PR、合并、部署或发布**。
 
-**DSH 优势**：子会话是真正的 fork——有独立上下文、可使用全部工具、可提问、可持久化运行。
+## 默认产物位置
 
-## 依赖
+先看项目有没有明确的文档约定；有就遵循。没有时采用 DW 默认布局：当前 SPEC 和回执分别在根 `SPEC.md`、`RECEIPT.md`，工单与进度在 `docs/交付/<task>-工单.md` / `<task>-进度.md`，需求与设计在 `docs/需求与设计/`，规范和契约在 `docs/规范/`、`docs/契约与来源/`，ADR 在 `docs/adr/NNNN-短标题.md`，历史只放 `docs/归档/`。只有这些路径不可用或被项目禁止时，才用 `.dw/<task-id>/` 并说明原因。
 
-- `subagent_fork` 工具 — 创建 fork 子会话
-- `subagent_control` 工具 — 管理子会话生命周期
-- `spec-executor` 技能 — 子会话内的执行器
+## 1. 开工校验
 
-## 流程
+1. 找到当前任务真正有效的 SPEC READY：读完整 SPEC、链接的 ADR/工单和其版本。继承的对话历史可以指向当前有效的 READY 块；旧任务、归档或被更晚用户修正取代的 READY 不算。如果发现比 SPEC 更晚的明确用户修正，先停下确认哪项仍有效。
+2. 选工单并核对：若用户给出 `<ticket-id>`，就用它；否则只有在 Tickets 中恰好只有一个尚未完成（不是 `shipped` / `done`）且所有 `Blocked by` 都已完成的工单时才自动选它。候选不唯一或进度不明时问用户。核对仓库、目标分支、基线提交、工单编号、非目标、验收编号、test seam 和权限边界。SPEC 不完整、基线变了会改变验收、工单未解锁，或发现未解决的产品决定 → 停止并说明要回到 `dw-plan`。
+3. 查当前分支、HEAD、`git status` 与 worktree 列表。不得 reset、stash、clean、覆盖或重新归属其他未提交改动。为这个独立验收单元从最新目标基线建立**独立 worktree 和分支**；已有任务 worktree 则验证它仍对应当前基线和任务。
+4. 有多个工单时只执行已解锁的一个。并行前把每个代理的任务、worktree、分支、可读写范围、命令和共享资源写清楚；不得让多个写入者同时碰同一文件、生成物、分支、Issue 或 PR。
+5. 记录：任务编号、SPEC 路径/版本、基线 SHA、分支、worktree 路径、授权动作。若当前环境不能扩容或创建 worktree，先说明限制，不要假装隔离已完成。
 
-### 1. 验证 SPEC
+**完成条件：** 当前任务的有效 SPEC 与工作区对齐；基线、分支、worktree、范围和权限均已记录；无需新决策即可开工。
 
-1. 找到最近的 `SPEC.md` 文件
-2. 确认末尾包含 `SPEC READY` 块
-3. 提取：完成标准、验收条件、仓库路径、基线、测试 seam、权限边界
-4. 如果 SPEC 不完整或未就绪，停止并告知用户
+## 2. 委派实现
 
-### 2. 创建 fork 子会话
+按当前运行环境的实际工具契约委派；不要把别的产品的工具名照抄进来。`spec-executor` 只适合“一个完整 SPEC 能在单次上下文内实现”的情况；有多个工单时，不要把整份 SPEC 当成一个执行任务。
 
-使用 `subagent_fork` 工具创建隔离的执行子会话：
+- **DSH 当前环境：** `subagent_fork` 的输入是 `description`、名称（可选 `name`）和自包含的 `prompt`。用 `list_agents` / `wait_agent` / `send_message` 跟进；等待完成通知，不忙轮询或睡眠等待。
+- 给执行上下文一个自包含的 prompt：SPEC 的绝对路径与版本、当前工单编号、其阻塞边和验收编号、基线、worktree、允许修改的组件和文件、必须运行的验证、非目标、外部权限、停止条件，以及“只完成当前工单并回传 RECEIPT”。单工单/整份规格可在单上下文完成时，可让子上下文用 `spec-executor`；多工单时只执行当前工单，不让它用 `spec-executor` 承担整份 SPEC。
+- 主会话保留规划/分派/集成职责，执行上下文把实现控制在 SPEC 内。发现新范围、新产品决定、超出权限或需要修改冻结验收时，停止并把最小决策交回用户/规划阶段。
+- 子上下文提问时只回答 SPEC 已覆盖的事实；未覆盖的决定转发给用户。失败则保存失败证据，说明已尝试什么、缺什么、建议的重试或调整；不要无界重试。
 
-```
-subagent_fork(
-  toolName: "subagent_fork",
-  input: {
-    spec: "<SPEC.md 完整内容>",
-    specPath: "<SPEC.md 路径>",
-    repo: "<仓库路径>",
-    baseline: "<当前基线>"
-  },
-  instruction: "严格按照 SPEC 实现。运行 /spec-executor 完成开发、测试和代码审查。完成后返回 EXECUTION RECEIPT。"
-)
-```
+**完成条件：** 一个独立执行上下文在指定 worktree 中完成或明确阻断；没有静默扩大范围，也没有两个写者改同一个东西。
 
-子会话获得：
-- 完整工具链（bash、fs、web、search 等）
-- 独立上下文，不会污染主会话
-- 可向用户提问（当需要决策时）
-- 可持久化运行（长时间构建不受限）
+## 3. 实现期间的护栏
 
-### 3. 监控子会话
+- 按 `spec-executor`：先锁定范围，再实现最窄的完整垂直路径；验证每条验收编号对应的可观察结果，不夹带下游工单或无关重构。
+- 能实际测试的地方用可重复的反馈回路；修 bug 先在旧代码上得到失败测试或最小失败复现，再修代码；**不得删测试、跳过、弱化断言或修改期望值来制造通过**。用 mock、模拟器、真实设备或真实服务分别报告，不能把一种环境的证据当另一种通过。
+- 临时探针、调试脚本和一次性代码不得留在要提交的差异里；发现的结论写进 SPEC/ADR/工单/测试后再清理探针。
+- 只有 SPEC 的 External authority 明确允许时才 `git commit`。获授权时遵循仓库的提交规则；仓库没有现行规则时，至少用 `<type>(<scope>): <summary>`（type 可用 feat/fix/refactor/test/docs/build/ci/chore），正文写目的、范围、验证和影响，语言按仓库规则。**一个提交只包含一个可独立解释、验证和回退的逻辑变更**；实现与其直接回归测试可以同提交，独立行为修复、适配器、依赖升级、文档迁移、全量格式化分开。提交前逐项看暂存差异，排除凭据、签名、设备标识、构建缓存、生成物和无关改动；不要改写已进入共享历史。
+- 没有 commit 授权就保留工作区改动并明说“未提交”。未提交的工作区不是可合并候选：可以继续请求授权或做本地验证，但不能把 `dw-review` 的 approve 或 `dw-ship` 当成已达成。不能把一个授权扩成 push、开 PR、改 tracker、部署或发布。
 
-子会话运行期间，定期检查状态：
+**完成条件：** 变化的每条验收都有通过/失败/未验证的证据；每个提交职责单一且可回退；没有越过授权的远端或外部效果。
 
-- 使用 `subagent_control(status)` 查看子会话进度
-- 子会话可向用户提问，主会话转发
-- 子会话完成后自动回传结果
+## 4. 回传 RECEIPT
 
-### 4. 接收 Receipt
+把结果写到根 `RECEIPT.md`（项目有自己的约定就遵循；默认布局不可用时才用 `.dw/<task-id>/RECEIPT.md`），字段与格式用 `references/receipt-template.md`。RECEIPT 是运行记录，不是产品变更：能放在候选 worktree 之外或仓库已忽略的位置就那样放；若它会在候选 worktree 内成为未跟踪/未提交文件，在回执中把它声明为工作流产物，不让它混进被审的代码差异。至少包括：
 
-子会话完成后提取 `EXECUTION RECEIPT`，保存到 `RECEIPT.md`：
+- 结论（completed / partially completed / blocked）；
+- 任务/工单、SPEC 路径与版本、审阅固定点（开工前 HEAD）、当前候选分支与 HEAD；
+- 变更摘要和文件清单、每个验收编号的结果与证据（输入/期望/实际/命令或测试/版本）、实际运行的命令与环境；
+- 已执行的审查（若为自检，必须标为自检）、未验证或未执行的内容及原因；
+- 风险、剩余工作、需规划线程决定的事项；
+- 外部效果（push/PR/部署/tracker/数据/消息；没有就写“无”）；
+- 最终 worktree 状态；**没有提交时明确写“无提交”**。
 
-```text
-SPEC EXECUTION RECEIPT
+`Goal / spec quality` 只能作为可选反馈，不是完成条件。`completed` 仅指本执行范围完成；不代表独立审查、批准、合并或发布已通过。
 
-- Conclusion: completed / partially completed / blocked
-- Spec source: <path>
-- Acceptance criteria: <each criterion with pass/fail and evidence>
-- Main changes: <summary>
-- Changed files: <list>
-- Validation results: <test output>
-- Review findings:
-- Not validated or not executed:
-- Risks and remaining work:
-- Planning-thread decision needed:
-- External effects: <push, deploy, tracker, data>
-- Goal / spec quality: <accurate / criteria-too-vague / criteria-wrong / missing-constraint / over-scoped>
-```
+**进度记录：** 完成或阻断后，在已授权的工单系统、默认 `docs/交付/<task>-进度.md` 或工单的 `Status` 写下当前工单状态，例如 `implemented-awaiting-review` / `blocked`；默认布局不可用时才用 `.dw/<task-id>/progress.md`。未获授权不得改远端 tracker，也不要把它写成已合并/已完成。下一次执行时，`dw-execute` 从剩余工单中选一个未完成且已解锁的；全部工单结束后不再选择。
 
-### 5. 处理异常
-
-- **子会话提问**：转发给用户，用户回答后继续
-- **子会话失败**：保存失败日志，询问用户是否重试或调整 SPEC
-- **上下文溢出**：子会话太大时，建议用 `to-tickets` 拆分后再执行
-
-## 设计原则
-
-- 主会话不做实现，子会话不做决策
-- 子会话的 SPEC 是最终权威，不引入新需求
-- 子会话可提问，但仅限 SPEC 中未覆盖的决策点
+**完成条件：** 未验证项没有被写成通过，回执能让独立审查者不看对话也能定位每个验收编号对应的证据。下一阶段按仓库流程进入独立审查（通常是 `dw-review`），不要自批。
